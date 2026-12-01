@@ -84,11 +84,20 @@ TASKS = {"yog": dict(cargo="1–2", route="3", price="5", schedule="6", reliabil
          "nar": dict(cargo="1–2", route="4", price="6", schedule="7", reliability="10")}
 
 # Lecturer codes for the board-meeting "Reality check" (realised 18 December).
-REALITIES = {
-    "CALM18": dict(name="Calm December", congestion=0.0, incident=0.0, ramp=0.0, ferry=0.0),
-    "PEAK18": dict(name="Typical Christmas peak", congestion=5.0, incident=0.0, ramp=1.5, ferry=2.0),
-    "STORM18": dict(name="Severe peak with Baltic storm", congestion=8.0, incident=3.0, ramp=2.5, ferry=10.0),
+def _secret(name: str, local_default: str) -> str:
+    """Codes are stored in Streamlit Cloud 'Secrets' (not in GitHub). Local runs use simple test codes."""
+    try:
+        return str(st.secrets[name]).strip().upper()
+    except Exception:
+        return local_default
+
+
+_SCENARIOS = {
+    "CALM": dict(name="Calm December", congestion=0.0, incident=0.0, ramp=0.0, ferry=0.0),
+    "PEAK": dict(name="Typical Christmas peak", congestion=5.0, incident=0.0, ramp=1.5, ferry=2.0),
+    "STORM": dict(name="Severe peak with Baltic storm", congestion=8.0, incident=3.0, ramp=2.5, ferry=10.0),
 }
+REALITIES = {_secret(f"{k}_CODE", f"TEST-{k}"): v for k, v in _SCENARIOS.items()}
 
 
 @dataclass(frozen=True)
@@ -559,7 +568,7 @@ th,td{{padding:9px 10px;border-bottom:1px solid #e5e7eb;text-align:left}}th{{bac
 # Kept in memory and mirrored to a local JSON file. Lost if the app is rebooted -> download CSV.
 # ----------------------------------------------------------------------------------------------
 BOARD_MIN_ON_TIME = 90.0
-LECTURER_CODE = "BOARD2026"
+LECTURER_CODE = _secret("LECTURER_CODE", "TEST-BOARD")
 BOARD_FILE = Path(__file__).with_name("board_submissions.json")
 
 
